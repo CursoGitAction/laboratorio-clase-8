@@ -1,0 +1,49 @@
+name: CI Completo - Laboratorio Clase 8
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Set Node.js version
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check de Sintaxis
+        run: |
+          node --check src/*.js
+
+      - name: Test Unitarios con cobertura
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage \
+          --test-reporter=spec \
+          --test-reporter=lcov \
+          --test-reporter-destination=stdout \
+          --test-reporter-destination=coverage/coverage.lcov \
+          test/unit/*.test.js
+
+      - name: Subir cobertura a artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-unitarios
+          path: coverage/coverage.lcov
+          if-no-files-found: error
+
+      
