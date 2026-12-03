@@ -18,7 +18,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY src ./src
 
-FROM alpine:3.14
+FROM alpine:latest
 RUN apk add --no-cache nodejs \
   && apk upgrade --no-cache \
   && addgroup -S node \
