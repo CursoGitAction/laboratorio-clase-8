@@ -152,5 +152,5 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-    #  - name: Mostrar referencia de la imagen publicada
-    #    run: echo "Imagen publicada: ${{ steps.tag.outputs.ref }}"
+      - name: Mostrar referencia de la imagen publicada
+        run: echo "Imagen publicada ${{ steps.tag.outputs.ref }}"

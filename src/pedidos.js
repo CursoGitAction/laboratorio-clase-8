@@ -18,7 +18,7 @@ function crearPedido(input, id) {
     throw new Error("Cantidad invalida");
   }
   if (!Number.isFinite(precio) || precio < 0) {
-    throw new Error("Price invalido");
+    throw new Error("Precio invalido");
   }
 
   const estado = input.estado || "abierto";
