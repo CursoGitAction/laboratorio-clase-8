@@ -1,0 +1,20 @@
+{
+  "name": "clase-8-ci-completo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API de pedidos para el laboratorio de CI: tests, imagen y escaneo.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test test/e2e/*.test.js",
+    "test": "node --test test/unit/*.test.js test/e2e/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "lodash": "4.17.20",
+    "minimist": "1.2.5"
+  }
+}
