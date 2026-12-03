@@ -154,3 +154,20 @@ jobs:
 
       - name: Mostrar referencia de la imagen publicada
         run: echo "Imagen publicada ${{ steps.tag.outputs.ref }}"
+
+    deploy-en-VPS:
+      needs: construccion
+      runs-on: ubuntu-latest
+      steps:
+        - name: Deploy en VPS por SSH
+          uses: appleboy/ssh-action@v1.2.5
+          with:
+            host: 149.50.139.202
+            username: root
+            key: ${{ secrets.VPS_SSH_KEY }}
+            port: 5390
+            script: |
+              cd /opt/laboratorio-clase-8
+              docker compose pull
+              docker compose up -d --remove-orphans
+              docker image prune -f
