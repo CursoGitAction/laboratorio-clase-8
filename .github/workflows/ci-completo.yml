@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'k8s/**'
   workflow_dispatch:
 
 permissions:
@@ -68,6 +70,8 @@ jobs:
   construccion:
     needs: end-to-end-tests
     runs-on: ubuntu-latest
+    outputs:
+      image_ref: ${{ steps.tag.outputs.ref }}
     permissions:
       contents: read
       packages: write
@@ -154,20 +158,27 @@ jobs:
 
       - name: Mostrar referencia de la imagen publicada
         run: echo "Imagen publicada ${{ steps.tag.outputs.ref }}"
-
-  deploy-en-VPS:
+  actualizar-gitops:
     needs: construccion
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Deploy en VPS por SSH
-        uses: appleboy/ssh-action@v1.2.5
-        with:
-          host: 149.50.139.202
-          username: root
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: 5390
-          script: |
-            cd /opt/laboratorio-clase-8
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker image prune -f
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Actualizar tag de la imagen en k8s/deployment.yaml
+        env:
+          NEW_IMAGE: $ {{ needs.construccion.outputs.image_ref }}
+        run: |
+          echo "Actualizando manifiesto a $NEW_IMAGE"
+          sed -i "s|image: ghcr.io/.*|image: $NEW_IMAGE|g" k8s/deployment.yaml
+          git config user.name "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add k8s/deployment.yaml
+          if git diff --staged --quiet; then
+            echo "No hay cambios para commitear"
+            exit 0
+          fi
+          git commit -m "deploy $NEW_IMAGE"
+          git push origin main

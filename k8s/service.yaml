@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: laboratorio-clase-8-svc
+  namespace: laboratorio-clase-8
+spec:
+  type: LoadBalancer
+  selector:
+    app: laboratorio-clase-8
+  ports:
+    - protocol: TCP
+      port: 3009
+      targetPort: 3000
